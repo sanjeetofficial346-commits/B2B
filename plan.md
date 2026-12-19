@@ -1,22 +1,23 @@
-# Development Plan: B2B Local Creator & Cafe Marketing Platform (Prototype)
+# Development Plan: B2B Local Cafe & Boutique Marketing Agency Platform (Prototype)
 
 ## 1. Overview
-- **Product:** A specialized B2B marketing platform connecting verified local content creators (Instagram influencers/reels creators) with local cafes and boutiques in Bhubaneswar, India, for targeted Instagram ad content.
-- **Prototype Goal:** Deliver a professional-looking, high-conversion public portfolio & booking site coupled with a private admin dashboard. It facilitates manual offline/assisted booking for 4-5 initial creator friends and local cafes, while keeping the data architecture completely open for seamless expansion into a self-serve multi-tenant marketplace.
+- **Product:** A professional B2B marketing agency platform in Bhubaneswar, India, connecting local cafes and boutiques with high-impact Instagram reel content. 
+- **The Walled Agency Model:** The agency acts as a strict, walled bridge between content creators and cafes. Cafes never meet or learn the identities of creators through the platform; instead, cafes browse standardized packages, sample reel styles, and standout reels of the week/month, then book directly with the agency. The agency manually assigns creators behind the scenes.
+- **Prototype Goal:** Deliver a high-conversion agency marketing and booking site coupled with a private admin dashboard to handle bookings, inquiries, and message communications.
 - **Explicitly Out of Scope for Prototype:** 
-  - Self-serve creator or business login portals (creators and businesses are managed solely through the admin dashboard).
+  - Creator login portals or public creator directories (creators remain completely anonymous and managed via admin).
+  - Self-serve business login portals.
   - Automated payment gateways (Razorpay/Stripe webhooks) — orders use manual invoice generation, WhatsApp/manual confirmation, and offline bank transfer / UPI tracking.
   - Website building / hosting services.
-  - Real-time chat messaging (replaced by direct WhatsApp integration/buttons).
 
 ---
 
 ## 2. Assumptions
-- **User Verification:** The solo developer/admin will personally vet all onboarding requests from local cafes and creators.
-- **Traffic Scale:** Low-to-moderate traffic (local Bhubaneswar market, hundreds of visits/week), easily handled by MongoDB Atlas free/shared tier and Vercel/Node deployments.
-- **Currency:** All monetary values are strictly handled in Indian Rupees (INR) and stored as integer paise to prevent floating-point rounding errors.
+- **User Verification & Trust:** The solo developer/admin personally manages all agency operations, client communications, and creator assignments.
+- **Traffic Scale:** Local Bhubaneswar market (hundreds of visits/week), supported by MongoDB Atlas and Vercel/Node deployments.
+- **Currency:** All monetary values are strictly in Indian Rupees (INR) and stored as integer paise to prevent floating-point rounding errors.
 - **Authentication:** Single admin account provisioned via Better Auth email/password during setup; subsequent sign-ups are permanently disabled.
-- **Content Delivery:** Instagram reels are embedded directly using Instagram's official embed markup or oEmbed API. Creator portfolio media (avatars, portfolio thumbnails) are stored on Cloudinary.
+- **Content Delivery & Privacy:** Sample reels and "Standout Reels of the Week/Month" are showcased via Instagram embeds to demonstrate agency production quality without disclosing creator personal accounts.
 
 ---
 
@@ -24,32 +25,34 @@
 
 ### Public Pages
 1. **Landing Page (`/`)**
-   - **Features:** High-impact hero section highlighting local micro-influencer power for Bhubaneswar cafes/boutiques, value proposition, featured creator grid, package comparison matrix (Basic, Pro), social proof/testimonials from early cafe partners, and prominent "Book Creator" / "Explore Creators" CTAs.
-   - **Fields/Data:** Static marketing copy, dynamic list of featured active creators fetched from the database.
-2. **Creator Directory (`/creators`)**
-   - **Features:** Browse all available creator profiles with filters for niche (cafe, boutique, lifestyle), follower count range, starting price, and neighborhood.
-   - **Fields/Data:** Grid of creator cards showing avatar, Instagram handle, category tags, follower count, engagement rate indicator, starting rate (in ₹), and "View Profile" button.
-3. **Creator Profile Detail (`/creators/[slug]`)**
-   - **Features:** Detailed view of a creator's portfolio. Showcases bio, niche, audience demographics ( Bhubaneswar local %), embedded Instagram reels samples, pricing packages offered, and an embedded "Book This Creator" booking form modal/page.
-   - **Fields/Data:** Full bio, Instagram handle, follower count, rating/reviews count, array of Cloudinary portfolio images, array of Instagram reel embed URLs, package options, booking inquiry trigger.
-4. **Packages / Pricing Page (`/pricing`)**
-   - **Features:** Clear breakdown of Basic (1 reel) and Pro (2-3 reels, stories, 30-day reuse rights) packages, pricing in INR, excluded items (website building), and clear booking initiation.
-   - **Fields/Data:** Package tiers, descriptions, feature checklists, transparent pricing in INR.
-5. **Booking Request Flow (`/book/[creatorSlug]` or modal)**
-   - **Features:** Simple multi-step or single-page booking form for businesses. Collects Business Name, Contact Person, WhatsApp/Phone Number, Instagram handle, selected Package, preferred dates, and notes.
-   - **Validation:** Zod schema validating phone numbers (Indian format), required business details, valid package selection. On submission, creates an `Order` record with status `new` and redirects to a success/confirmation view with next steps (WhatsApp redirect).
+   - **Features:** 
+     - High-impact hero section highlighting local Instagram reel marketing for Bhubaneswar cafes and boutiques.
+     - Value proposition: Turn local foot traffic into viral reels.
+     - **Standout Reels Showcase:** Curated section highlighting "Standout Reels of the Week/Month" demonstrating high-performing agency work via Instagram embeds.
+     - Package comparison matrix (Basic, Pro, Premium).
+     - Social proof / testimonials from early Bhubaneswar cafe partners.
+     - **Contact Section:** Simple contact form footer / section allowing cafes to send quick inquiries (Name, Business Name, Phone, Email, Message).
+   - **Fields/Data:** Static marketing copy, dynamic or curated standout reel embed links, package tier summaries.
+2. **Packages & Pricing Page (`/pricing`)**
+   - **Features:** Clear breakdown of agency packages (Basic: 1 reel; Pro: 2-3 reels, stories, 30-day reuse rights) with transparent pricing in INR. Excludes website-building costs.
+   - **Fields/Data:** Package tiers, descriptions, feature checklists, pricing in INR.
+3. **Booking Request Flow (`/book`)**
+   - **Features:** Direct booking form with the agency. Cafes select their desired package, provide business details, preferred dates, and campaign notes. (No creator selection; agency handles assignment privately).
+   - **Validation:** Zod schema validating Indian phone numbers, required business details, and package selection. Creates an `Order` with status `new` and redirects to a success confirmation view.
 
 ### Admin Panel (`/admin/*`)
 1. **Admin Login (`/admin/login`)**
-   - **Features:** Secure email/password login restricted to the single seeded admin account. Registrations disabled via configuration.
+   - **Features:** Secure email/password login restricted to the single seeded agency admin account.
 2. **Admin Dashboard (`/admin`)**
-   - **Features:** High-level metrics: total orders, revenue pipeline (in paise/INR), active creators count, pending booking requests requiring manual outreach.
+   - **Features:** High-level metrics: total orders, revenue pipeline (in paise/INR), pending bookings, and unread contact messages.
 3. **Order Management (`/admin/orders`)**
-   - **Features:** Datatable of all bookings with filter by status (`new`, `confirmed`, `paid`, `draft`, `approved`, `live`, `settled`, `cancelled`). Action buttons to transition status, update payment status, assign creator, and view status history logs.
-4. **Creator Management (`/admin/creators`)**
-   - **Features:** CRUD interface for creator profiles. Add new creator friends, edit bio, set rates, upload portfolio photos/reels links, toggle active status. Optional `userId` field (null initially, sparse index).
+   - **Features:** Datatable of all bookings filtered by status (`new`, `confirmed`, `paid`, `draft`, `approved`, `live`, `settled`, `cancelled`). Action buttons to assign a private creator behind the scenes, advance status, and view status history logs.
+4. **Creator & Roster Management (`/admin/creators`)**
+   - **Features:** Private CRUD interface for managing the roster of creator friends (names, handles, niches, payout rates). Hidden entirely from public view.
 5. **Business / Client Directory (`/admin/businesses`)**
-   - **Features:** Directory of cafes and boutiques that have booked or inquired. Captures contact details for manual CRM tracking.
+   - **Features:** Directory of cafes and boutiques that have booked or inquired for CRM tracking.
+6. **Inquiries / Messages (`/admin/messages`)**
+   - **Features:** Inbox for contact messages submitted via the landing page contact form, with status tracking (`unread`, `contacted`, `archived`) and admin notes.
 
 ---
 
@@ -64,39 +67,31 @@
    - `createdAt`: Date
    - **Indexes:** `{ email: 1 }` (Unique)
 
-2. **`Creator`**
+2. **`Creator` (Private Agency Roster)**
    - `_id`: ObjectId
    - `name`: String (required)
-   - `slug`: String (required, unique) - e.g., `priya-bhubaneswar`
-   - `instagramHandle`: String (required)
-   - `niche`: String[] (e.g., `['cafe', 'food', 'lifestyle']`)
-   - `followerCount`: Number (required)
-   - `engagementRate`: Number (optional)
-   - `startingPricePaise`: Number (required, stored in paise)
-   - `bio`: String
-   - `avatarUrl`: String (Cloudinary)
-   - `portfolioImages`: String[] (Cloudinary URLs)
-   - `instagramReelUrls`: String[] (Embed/Post URLs)
+   - `instagramHandle`: String (required - kept strictly private from cafes)
+   - `niche`: String[]
+   - `payoutRatePaise`: Number (agency payout rate in paise)
    - `isActive`: Boolean (default: `true`)
-   - `userId`: ObjectId (Ref: `User`, sparse, unique, default: `null` for prototype phase)
    - `createdAt`: Date, `updatedAt`: Date
-   - **Indexes:** `{ slug: 1 }` (Unique), `{ userId: 1 }` (Sparse, Unique), `{ isActive: 1, startingPricePaise: 1 }`
+   - **Indexes:** `{ isActive: 1 }`
 
 3. **`Business`**
    - `_id`: ObjectId
    - `businessName`: String (required)
    - `contactName`: String (required)
    - `phone`: String (required)
+   - `email`: String
    - `instagramHandle`: String
    - `city`: String (default: `"Bhubaneswar"`)
-   - `userId`: ObjectId (Ref: `User`, sparse, unique, default: `null` for prototype phase)
    - `createdAt`: Date, `updatedAt`: Date
-   - **Indexes:** `{ phone: 1 }`, `{ userId: 1 }` (Sparse, Unique)
+   - **Indexes:** `{ phone: 1 }`
 
 4. **`Order`**
    - `_id`: ObjectId
    - `orderNumber`: String (unique, human-readable, e.g., `ORD-2026-0001`)
-   - `creatorId`: ObjectId (Ref: `Creator`, required)
+   - `creatorId`: ObjectId (Ref: `Creator`, optional/assigned privately by admin later)
    - `businessId`: ObjectId (Ref: `Business`, required)
    - `packageSnapshot`: Object (required)
      - `name`: String (e.g., `"Basic"`, `"Pro"`)
@@ -112,6 +107,28 @@
    - `createdAt`: Date, `updatedAt`: Date
    - **Indexes:** `{ orderNumber: 1 }` (Unique), `{ creatorId: 1 }`, `{ businessId: 1 }`, `{ status: 1 }`
 
+5. **`ContactMessage`**
+   - `_id`: ObjectId
+   - `businessName`: String (required)
+   - `contactName`: String (required)
+   - `phone`: String (required)
+   - `email`: String (required)
+   - `message`: String (required)
+   - `status`: String (Enum: `unread`, `contacted`, `archived`, default: `unread`)
+   - `adminNotes`: String
+   - `createdAt`: Date, `updatedAt`: Date
+   - **Indexes:** `{ status: 1 }`, `{ createdAt: -1 }`
+
+6. **`StandoutReel`**
+   - `_id`: ObjectId
+   - `title`: String (e.g., `"Café Mocha Bhubaneswar Launch Reel"`)
+   - `instagramEmbedUrl`: String (required)
+   - `category`: String (e.g., `"Cafe"`, `"Boutique"`)
+   - `featuredPeriod`: String (e.g., `"Week 4, June 2026"`)
+   - `displayOrder`: Number (default: `0`)
+   - `createdAt`: Date
+   - **Indexes:** `{ displayOrder: 1 }`
+
 ---
 
 ## 5. Order Lifecycle
@@ -119,16 +136,16 @@
 ### Status Transition Table
 | Current Status | Allowed Next Statuses | Authorized Actor | Trigger / Description |
 |---|---|---|---|
-| `new` | `confirmed`, `cancelled` | Admin | Booking inquiry reviewed; manual contact established. |
+| `new` | `confirmed`, `cancelled` | Admin | Booking inquiry reviewed; agency contacts cafe and assigns creator privately. |
 | `confirmed` | `paid`, `cancelled` | Admin | Invoice sent; advance/full payment received via UPI/bank transfer. |
 | `paid` | `draft`, `cancelled` | Admin | Creator briefed; draft content submitted for review. |
 | `draft` | `approved`, `draft`, `cancelled` | Admin | Content shared with cafe owner; revisions or approval obtained. |
-| `approved` | `live`, `cancelled` | Admin | Reel published on Instagram by creator; tagged appropriately. |
-| `live` | `settled`, `cancelled` | Admin | Campaign completed; creator payout executed manually. |
+| `approved` | `live`, `cancelled` | Admin | Reel published on Instagram by agency/creator; tagged appropriately. |
+| `live` | `settled`, `cancelled` | Admin | Campaign completed; creator payout executed manually by agency. |
 | `settled` | *None* (Terminal) | - | Completed and archived. |
 | `cancelled` | *None* (Terminal) | - | Terminated booking. |
 
-- **Strict Rule:** All status changes must pass through a single centralized service function `updateOrderStatus(orderId, newStatus, notes, adminEmail)`, which validates the transition against allowed paths and appends to `statusHistory`.
+- **Strict Rule:** All status changes must pass through a single centralized service function `updateOrderStatus(orderId, newStatus, notes, adminEmail)`, validating allowed transitions and updating `statusHistory`.
 
 ---
 
@@ -136,27 +153,26 @@
 ```text
 ├── app/
 │   ├── (public)/
-│   │   ├── page.tsx                  # Landing page
-│   │   ├── creators/
-│   │   │   ├── page.tsx              # Creator directory
-│   │   │   └── [slug]/
-│   │   │       └── page.tsx          # Creator profile detail & booking trigger
+│   │   ├── page.tsx                  # Landing page (Hero, Standout Reels, Packages, Contact Form)
 │   │   ├── pricing/
-│   │   │   └── page.tsx              # Packages & pricing
+│   │   │   └── page.tsx              # Packages & pricing breakdown
 │   │   └── book/
-│   │       └── [creatorSlug]/
-│   │           └── page.tsx          # Booking form
+│   │       └── page.tsx              # Direct agency booking form
 │   ├── admin/
 │   │   ├── login/
 │   │   │   └── page.tsx              # Admin login
 │   │   ├── layout.tsx                # Admin sidebar layout & auth guard
 │   │   ├── page.tsx                  # Admin dashboard metrics
 │   │   ├── orders/
-│   │   │   └── page.tsx              # Order pipeline management
+│   │   │   └── page.tsx              # Order pipeline management & creator assignment
 │   │   ├── creators/
-│   │   │   └── page.tsx              # Creator CRUD management
-│   │   └── businesses/
-│   │       └── page.tsx              # Client/Cafe directory
+│   │   │   └── page.tsx              # Private creator roster CRUD
+│   │   ├── businesses/
+│   │   │   └── page.tsx              # Client/Cafe directory
+│   │   ├── messages/
+│   │   │   └── page.tsx              # Contact inquiries inbox
+│   │   └── showcases/
+│   │       └── page.tsx              # Standout Reels management
 │   ├── api/
 │   │   └── auth/
 │   │       └── [...all]/
@@ -168,17 +184,22 @@
 │   ├── auth.ts                       # Better Auth configuration
 │   ├── auth-client.ts                # Better Auth client hooks
 │   └── services/
-│       ├── creator.service.ts        # Creator business logic
+│       ├── creator.service.ts        # Private creator roster logic
 │       ├── business.service.ts       # Business business logic
-│       └── order.service.ts          # Order lifecycle & state machine logic
+│       ├── order.service.ts          # Order lifecycle & state machine logic
+│       ├── message.service.ts        # Contact message management
+│       └── showcase.service.ts       # Standout reels management
 ├── proxy.ts                          # Next.js 16 Proxy boundary (formerly middleware.ts)
 ├── models/
-│   ├── Creator.ts                    # Mongoose Creator model
-│   ├── Business.ts                   # Mongoose Business model
-│   └── Order.ts                      # Mongoose Order model
+│   ├── Creator.ts                    # Private Creator model
+│   ├── Business.ts                   # Business model
+│   ├── Order.ts                      # Order model
+│   ├── ContactMessage.ts             # Contact Message model
+│   └── StandoutReel.ts               # Standout Reel model
 ├── validators/
-│   ├── booking.validator.ts          # Zod schemas for booking requests
-│   └── creator.validator.ts          # Zod schemas for creator management
+│   ├── booking.validator.ts          # Zod schema for agency bookings
+│   ├── contact.validator.ts          # Zod schema for contact messages
+│   └── creator.validator.ts          # Zod schema for creator roster
 ├── .env.local                        # Environment variables (git-ignored)
 ├── package.json
 ├── tsconfig.json
@@ -199,125 +220,92 @@
 - **Estimate:** 1 day
 
 ### Phase 2: Data Layer & Models (Days 2-3)
-- [ ] Implement Mongoose schema for `Creator` with slug and sparse `userId` indexes.
-- [ ] Implement Mongoose schema for `Business` with phone and sparse `userId` indexes.
-- [ ] Implement Mongoose schema for `Order` with snapshot fields and `statusHistory` subdocument array.
-- [ ] Create seed script with 4-5 initial creator friend profiles in Bhubaneswar.
-- **Files Created:** `models/Creator.ts`, `models/Business.ts`, `models/Order.ts`, `scripts/seed.ts`.
-- **Acceptance Criteria:** Seed script successfully populates MongoDB Atlas with test creators and indexes are verified.
+- [ ] Implement Mongoose schemas for `Creator`, `Business`, `Order`, `ContactMessage`, and `StandoutReel`.
+- [ ] Create seed script with agency roster and initial standout reels.
+- **Files Created:** `models/Creator.ts`, `models/Business.ts`, `models/Order.ts`, `models/ContactMessage.ts`, `models/StandoutReel.ts`, `scripts/seed.ts`.
+- **Acceptance Criteria:** Seed script successfully populates MongoDB Atlas with test data and indexes.
 - **Estimate:** 2 days
 
 ### Phase 3: Services & Validation (Days 4-5)
-- [ ] Implement `lib/services/creator.service.ts` for listing, filtering, and fetching single creator details.
-- [ ] Implement `lib/services/business.service.ts` for registering and retrieving business entities.
-- [ ] Implement `lib/services/order.service.ts` with state machine transition rules (`updateOrderStatus`).
-- [ ] Create Zod validation schemas for booking submission and creator profiles.
-- **Files Created:** `lib/services/creator.service.ts`, `lib/services/business.service.ts`, `lib/services/order.service.ts`, `validators/booking.validator.ts`, `validators/creator.validator.ts`.
-- **Acceptance Criteria:** Unit tests or script checks verify state machine rejects invalid status jumps (e.g., `new` -> `approved`).
+- [ ] Implement services for creators, businesses, orders (state machine), messages, and showcase reels.
+- [ ] Create Zod validation schemas for booking, contact messages, and creator management.
+- **Files Created:** `lib/services/*.service.ts`, `validators/*.validator.ts`.
+- **Acceptance Criteria:** Unit tests/scripts verify state machine transition rules and validation rules.
 - **Estimate:** 2 days
 
-### Phase 4: Public Site & Creator Discovery (Days 6-10)
-- [ ] Build root landing page (`/`) with value proposition, featured creators, and package comparison.
-- [ ] Build creator directory (`/creators`) with niche/price filters.
-- [ ] Build creator profile detail page (`/creators/[slug]`) featuring Instagram embeds and package breakdown.
+### Phase 4: Public Agency Site & Landing Page (Days 6-9)
+- [ ] Build landing page (`/`) featuring hero, value proposition, Standout Reels showcase section, package tiers, and contact form.
 - [ ] Build pricing page (`/pricing`).
-- **Files Created:** `app/(public)/page.tsx`, `app/(public)/creators/page.tsx`, `app/(public)/creators/[slug]/page.tsx`, `app/(public)/pricing/page.tsx`.
-- **Acceptance Criteria:** Pages render correctly with responsive Tailwind styling; creator profiles load dynamic data from MongoDB.
-- **Estimate:** 5 days
+- **Files Created:** `app/(public)/page.tsx`, `app/(public)/pricing/page.tsx`.
+- **Acceptance Criteria:** Public pages render correctly with responsive Tailwind styling; contact form submits successfully via Server Action.
+- **Estimate:** 4 days
 
-### Phase 5: Booking Form & Flow (Days 11-12)
-- [ ] Build booking page/modal (`/book/[creatorSlug]`) with Zod-validated Server Action.
-- [ ] Implement business upsert logic (match existing phone/handle or create new).
-- [ ] Implement order creation with package snapshot and initial `new` status.
-- [ ] Build success/confirmation view with WhatsApp direct chat link for manual coordination.
-- **Files Created:** `app/(public)/book/[creatorSlug]/page.tsx`, Server action handlers.
-- **Acceptance Criteria:** Submitting the booking form successfully creates a Business record and an Order with status `new` in MongoDB, redirecting to the success state.
+### Phase 5: Agency Booking Flow (Days 10-11)
+- [ ] Build agency booking page (`/book`) with Zod-validated Server Action.
+- [ ] Implement business upsert logic and Order creation with `new` status.
+- [ ] Build success/confirmation view with WhatsApp direct chat link.
+- **Files Created:** `app/(public)/book/page.tsx`, Server actions.
+- **Acceptance Criteria:** Submitting booking form creates Business and Order records in MongoDB Atlas without exposing any creator identities.
 - **Estimate:** 2 days
 
-### Phase 6: Admin Panel (Days 13-17)
+### Phase 6: Admin Panel & Management Dashboards (Days 12-16)
 - [ ] Configure Better Auth email/password authentication in `lib/auth.ts` and API route handler.
 - [ ] Build admin login page (`/admin/login`).
-- [ ] Implement admin layout with sidebar navigation and authentication middleware/proxy guard.
-- [ ] Build admin dashboard summary metrics (`/admin`).
-- [ ] Build order pipeline management view (`/admin/orders`) with status transition triggers.
-- [ ] Build creator CRUD management view (`/admin/creators`).
-- **Files Created:** `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts`, `app/admin/login/page.tsx`, `app/admin/layout.tsx`, `app/admin/page.tsx`, `app/admin/orders/page.tsx`, `app/admin/creators/page.tsx`.
-- **Acceptance Criteria:** Admin can log in, view order pipeline, advance order statuses, and add/edit creator profiles. Non-admins are blocked.
+- [ ] Implement protected admin layout (`app/admin/layout.tsx`).
+- [ ] Build admin dashboard metrics (`/admin`).
+- [ ] Build order pipeline management view (`/admin/orders`) with private creator assignment and status advancement.
+- [ ] Build contact message inbox (`/admin/messages`) and showcase reels manager (`/admin/showcases`).
+- **Files Created:** `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts`, `app/admin/**/*.tsx`.
+- **Acceptance Criteria:** Admin can log in, view/manage orders, assign creators privately, reply/track contact messages, and manage standout reels.
 - **Estimate:** 5 days
 
-### Phase 7: Hardening, Testing & Deployment (Days 18-21)
+### Phase 7: Hardening, Testing & Deployment (Days 17-20)
 - [ ] Implement rate limiting and input validation across all Server Actions.
-- [ ] Perform comprehensive mobile responsiveness audit across public pages and admin panel.
-- [ ] Verify security rules (admin actions verify session; admin registration disabled after initial seed).
-- [ ] Deploy production build to a commercial-compatible host (e.g., Railway, Render, or DigitalOcean App Platform).
-- [ ] Final end-to-end manual test run in Bhubaneswar staging context.
-- **Files Created:** Deployment config files (`railway.json` or `Dockerfile`), test checklist doc.
-- **Acceptance Criteria:** Application runs stably in production environment with HTTPS, database connection pooling, and secured admin access.
+- [ ] Perform comprehensive mobile responsiveness audit.
+- [ ] Deploy production build to Railway or DigitalOcean App Platform.
+- **Files Created:** Deployment config files (`railway.json`), test checklist.
+- **Acceptance Criteria:** App runs stably in production with secure admin access and fully walled agency workflow.
 - **Estimate:** 4 days
 
 ---
 
 ## 8. Security Checklist
-- [ ] **Admin Authorization:** Every admin Server Action explicitly verifies the active Better Auth session and checks admin role/email.
-- [ ] **Sign-up Lockdown:** Public registration endpoints for Better Auth are permanently disabled; admin account is seeded directly via script or initial setup script.
-- [ ] **Rate Limiting:** Protect booking submission and admin login routes against brute-force attacks.
-- [ ] **Input Sanitization:** All incoming request bodies validated using strict Zod schemas before hitting MongoDB/Mongoose.
-- [ ] **Public Data Isolation:** Public pages query only safe public creator fields (`name`, `slug`, `niche`, `startingPricePaise`, `portfolioImages`, `instagramReelUrls`), hiding internal IDs, financial notes, and business CRM details.
-- [ ] **Secrets Handling:** Database connection strings, Better Auth secrets, and Cloudinary API keys stored exclusively in environment variables (`.env.local` / host secret managers).
+- [ ] **Admin Authorization:** Every admin Server Action explicitly verifies the active Better Auth session.
+- [ ] **Sign-up Lockdown:** Public Better Auth registration disabled; admin seeded directly.
+- [ ] **Walled Anonymity:** Creator roster and payout rates are strictly kept in private backend collections (`Creator`), never exposed to public APIs or frontend routes.
+- [ ] **Rate Limiting:** Protect contact form, booking submission, and admin login against spam/brute-force.
+- [ ] **Input Sanitization:** All request bodies validated with strict Zod schemas.
 
 ---
 
 ## 9. Testing
 
-### Unit Testing (Status Rules & Validation)
+### Unit Testing & State Machine Rules
 - Test order state machine transitions (`lib/services/order.service.ts`):
   - Valid progression: `new` -> `confirmed` -> `paid` -> `draft` -> `approved` -> `live` -> `settled`.
-  - Invalid regression test: Ensure `new` -> `approved` throws a validation error.
-- Test Zod validation schemas for phone number formatting (Indian 10-digit / +91 prefix) and positive integer paise amounts.
+  - Invalid regression test: Ensure `new` -> `approved` throws error.
+- Test Zod validation schemas for contact messages and agency bookings.
 
 ### Manual Test Checklist (Including Mobile)
-- [ ] **Landing Page:** Responsive layout check on iPhone Safari & Android Chrome (Bhubaneswar local network simulation).
-- [ ] **Creator Directory:** Filter creators by niche (cafe vs. boutique) and verify instant card updates.
-- [ ] **Booking Flow:** Submit a test booking as a cafe owner; verify form validation catches missing phone numbers.
-- [ ] **Admin Pipeline:** Log into `/admin`, locate the test order, advance status from `new` to `confirmed`, and verify history logs update.
-- [ ] **Instagram Embeds:** Verify reels render correctly without breaking layout on mobile screens.
+- [ ] **Landing Page:** Standout Reels Instagram embeds render correctly on mobile browsers.
+- [ ] **Contact Form:** Submit a contact message from landing page footer; verify it appears in `/admin/messages`.
+- [ ] **Booking Flow:** Submit an agency booking at `/book`; verify an order is created with status `new`.
+- [ ] **Admin Assignment:** Log in as admin, assign a private creator to the order, and advance the status pipeline.
 
 ---
 
 ## 10. Deployment
-
-- **Hosting Provider:** **Railway** or **DigitalOcean App Platform** (selected because Vercel Hobby tier terms prohibit commercial use, whereas Railway/DigitalOcean offer compliant cloud deployment for commercial micro-SaaS prototypes).
-- **Environment Variables Required:**
-  - `MONGODB_URI`: MongoDB Atlas connection string with read/write credentials.
-  - `BETTER_AUTH_SECRET`: Cryptographic secret for session signing.
-  - `BETTER_AUTH_URL`: Production application URL.
-  - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: Media management credentials.
+- **Hosting Provider:** **Railway** or **DigitalOcean App Platform** (commercial-compliant).
+- **Environment Variables Required:** `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 - **Database Backups:** Automated daily snapshot backups configured in MongoDB Atlas dashboard.
-- **Production Launch Checklist:**
-  - [ ] SSL certificate active (HTTPS forced).
-  - [ ] Environment variables verified in production host dashboard.
-  - [ ] Admin seed account created securely.
-  - [ ] Initial 4-5 creator profiles and portfolio items loaded.
 
 ---
 
 ## 11. Future Roadmap
-
-### V2: Creator Panel (`/creator`)
-- **Added:** Secure authentication for creators to log in, view their assigned bookings, upload draft reels, track earnings in INR, and manage portfolio items.
-- **Prototype Invariant:** The underlying `Creator` model schema retains `userId` (sparse index), allowing existing creator records to be claimed without schema rewrites.
-
-### V3: Business Panel (`/business`)
-- **Added:** Business login portal for cafe owners to submit briefs directly, review drafts, approve content, and view past campaigns.
-- **Prototype Invariant:** The `Business` model schema retains `userId` (sparse index), allowing manual business profiles to be claimed seamlessly.
-
-### V4: Razorpay Payments & Webhooks
-- **Added:** Automated payment gateway integration (Razorpay) for booking deposits and full settlements, replacing manual UPI/bank transfer tracking.
-- **Prototype Invariant:** Order pricing continues to be stored in integer paise. The `paid` status transition automates upon receiving verified Razorpay webhook events.
-
-### V5: Open Marketplace
-- **Added:** Self-serve onboarding, automated creator matching algorithms, and public ratings/reviews.
-- **Prototype Invariant:** All public routes, admin service patterns, and the 7-state order lifecycle remain untouched.
+- **V2: Creator Portal:** Private workspace for creators to view assigned briefs and upload drafts (maintaining strict agency anonymity).
+- **V3: Business Portal:** Client portal for cafes to track ongoing campaigns.
+- **V4: Razorpay Payments:** Automated payment gateway integration.
+- **V5: Open Marketplace:** Advanced matching algorithms.
 
 ---
 
@@ -326,9 +314,9 @@
 2. Install core dependencies (`mongoose`, `zod`, `better-auth`, `cloudinary`, `lucide-react`).
 3. Set up MongoDB Atlas cluster and configure `.env.local` with `MONGODB_URI`.
 4. Create database connection singleton (`lib/db.ts`).
-5. Create Mongoose schemas for `Creator`, `Business`, and `Order` (`models/*.ts`).
-6. Create database seeding script for initial 4-5 Bhubaneswar creator friends (`scripts/seed.ts`).
-7. Implement creator service and queries (`lib/services/creator.service.ts`).
-8. Create Zod validation schemas for booking and creator forms (`validators/*.ts`).
-9. Build root landing page with responsive Tailwind design (`app/(public)/page.tsx`).
-10. Build creator directory and detail pages (`app/(public)/creators/page.tsx` & `[slug]/page.tsx`).
+5. Create Mongoose schemas for `Creator`, `Business`, `Order`, `ContactMessage`, and `StandoutReel` (`models/*.ts`).
+6. Create database seeding script for agency roster and sample standout reels (`scripts/seed.ts`).
+7. Implement service layer (`lib/services/*.service.ts`) for orders, messages, and showcase reels.
+8. Create Zod validation schemas for booking and contact forms (`validators/*.ts`).
+9. Build landing page with hero, Standout Reels showcase, packages, and contact form (`app/(public)/page.tsx`).
+10. Build agency booking flow (`app/(public)/book/page.tsx`) and admin messages inbox (`app/admin/messages/page.tsx`).
